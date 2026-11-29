@@ -41,6 +41,9 @@ This means backend language independence, easy bundling, less code, no polling
 and low-latency UI interaction. It can feel native when run local _and_ still be
 great when hosted as a web service.
 
+Keep upstream Datastar files under `assets/vendor/datastar/`. This path matches
+the [Copilot code review exclusion for vendor directories](https://docs.github.com/en/copilot/reference/review-excluded-files).
+
 ### Askama
 
 Since Datastar works on two things, HTML elements and JSON signals, I needed

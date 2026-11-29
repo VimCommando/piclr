@@ -3,7 +3,7 @@ use std::fs;
 use std::io::Read;
 use std::path::PathBuf;
 
-const DATASTAR_ASSET: &str = "assets/datastar-rocket.js";
+const DATASTAR_ASSET: &str = "assets/vendor/datastar/datastar-rocket.js";
 const DATASTAR_URL: &str =
     "https://cdn.jsdelivr.net/gh/starfederation/datastar@1.0.5/bundles/datastar-rocket.js";
 

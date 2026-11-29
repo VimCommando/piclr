@@ -204,7 +204,9 @@ fn asset_routes() -> Router<WebState> {
         .route("/assets/app.css", get(app_css))
         .route(
             "/assets/datastar-rocket.js",
-            javascript_asset(include_str!("../../assets/datastar-rocket.js")),
+            javascript_asset(include_str!(
+                "../../assets/vendor/datastar/datastar-rocket.js"
+            )),
         )
         .route(
             "/assets/window-chrome.js",

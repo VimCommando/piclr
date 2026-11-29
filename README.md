@@ -188,4 +188,4 @@ development.
 
 MIT. See `LICENSE`.
 
-The embedded Datastar Rocket bundle is distributed under the [Star Federation license](assets/datastar-rocket.LICENSE.md).
+The embedded Datastar Rocket bundle is distributed under the [Star Federation license](assets/vendor/datastar/datastar-rocket.LICENSE.md).
