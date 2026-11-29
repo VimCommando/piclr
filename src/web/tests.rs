@@ -1,15 +1,22 @@
+use super::decisions::set_apply_decision_test_barrier;
+use super::sse::{build_full_resync_events, stream_recovery_events};
+use super::view::{
+    build_stack_cards_in_range, build_view, preload_window_paths, render_image_card,
+};
 use super::*;
 use crate::app::{AppConfig, AppContext};
 use crate::domain::undo::UndoEntry;
 use crate::domain::{
-    ActionConfig, ActionMapping, AppState, DecisionSide, DecisionState, ImageMeta, ModalView,
-    SortDirection, SortKey, SortMode,
+    ActionConfig, ActionMapping, AppState, DecisionSide, DecisionState, ImageEntry, ImageMeta,
+    ModalView, SortDirection, SortKey, SortMode,
 };
 use axum::body::Body;
 use axum::http::Request;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use std::path::PathBuf;
+use std::sync::Arc;
+use tokio::sync::broadcast::error::RecvError;
 use tokio::time::{Duration, timeout};
 use tower::util::ServiceExt;
 
@@ -206,7 +213,6 @@ async fn rendered_shortcuts_use_simple_posts_for_shortcuts_and_buttons() {
     assert!(html.contains("@post('/cmd/apply/request')"));
     assert!(html.contains("<button data-on:click=\"@post('/cmd/left')\">⬅️ Left</button>"));
     assert!(html.contains("window.piclrInitQueueSidebarList"));
-    assert!(html.contains("outsideView"));
 }
 
 #[tokio::test]
@@ -214,21 +220,34 @@ async fn rendered_shortcuts_include_shift_queue_actions_and_confirmation_flow() 
     let ctx = AppContext::new(sample_machine(true), AppConfig::default());
     let axum::response::Html(html) = render_full_page(&ctx).await;
 
-    assert!(html.contains(
-        "if (shift && (key === \"ArrowUp\" || evt.key === \"K\")) return \"queue-prev\";"
-    ));
-    assert!(html.contains(
-        "if (shift && (key === \"ArrowDown\" || evt.key === \"J\")) return \"queue-next\";"
-    ));
-    assert!(html.contains(
-        "if (shift && (key === \"ArrowLeft\" || evt.key === \"H\") && state.queueSelected)"
-    ));
-    assert!(html.contains(
-        "if (shift && (key === \"ArrowRight\" || evt.key === \"L\") && state.queueSelected)"
-    ));
+    assert!(html.contains("@post('/cmd/queue/prev')"));
+    assert!(html.contains("@post('/cmd/queue/next')"));
     assert!(html.contains("@post('/cmd/queue/remove-selected')"));
     assert!(html.contains("window.confirm('Apply selected queued action now?')"));
     assert!(html.contains("@post('/cmd/queue/apply-selected')"));
+}
+
+#[tokio::test]
+async fn page_scripts_are_served_as_javascript() {
+    let ctx = AppContext::new(sample_machine(true), AppConfig::default());
+    let axum::response::Html(html) = render_full_page(&ctx).await;
+    let app = router(ctx);
+
+    for (path, hook) in [
+        ("/assets/window-chrome.js", "window.piclrInvokeTauriCommand"),
+        ("/assets/app-ui.js", "window.piclrInitQueueSidebarList"),
+        ("/assets/shortcuts.js", "window.piclrResolveAppAction"),
+    ] {
+        assert!(html.contains(&format!("<script src=\"{path}\"></script>")));
+        let request = Request::builder().uri(path).body(Body::empty()).unwrap();
+        let response = app.clone().oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(response.headers()["content-type"], "application/javascript");
+        let bytes = axum::body::to_bytes(response.into_body(), 64 * 1024)
+            .await
+            .unwrap();
+        assert!(std::str::from_utf8(&bytes).unwrap().contains(hook));
+    }
 }
 
 #[cfg(feature = "tauri")]
@@ -238,6 +257,7 @@ async fn tauri_render_includes_custom_window_chrome() {
     let axum::response::Html(html) = render_full_page(&ctx).await;
 
     assert!(html.contains("<window-chrome id=\"window-chrome\">"));
+    assert!(html.contains("data-tauri-window-chrome=\"true\""));
     assert!(html.contains("window.piclrWindowMinimize"));
     assert!(html.contains("window.piclrWindowToggleMaximize"));
     assert!(html.contains("window.piclrWindowClose"));
@@ -245,9 +265,8 @@ async fn tauri_render_includes_custom_window_chrome() {
     assert!(html.contains("id=\"window-menu\""));
     assert!(html.contains("Open Location"));
     assert!(html.contains("window.piclrHandleWindowMenuAction?.('exit')"));
-    assert!(html.contains("if ((evt.key === \"o\" || evt.key === \"O\") && evt.ctrlKey)"));
-    assert!(html.contains("return \"open-location\""));
-    assert!(html.contains("return \"toggle-files\""));
+    assert!(html.contains("action === 'open-location'"));
+    assert!(html.contains("action === 'toggle-files'"));
     assert!(html.contains("evt.target.closest('window-menu')"));
     assert!(html.contains("evt.detail === 2"));
 }
@@ -259,6 +278,7 @@ async fn web_render_omits_custom_window_chrome() {
     let axum::response::Html(html) = render_full_page(&ctx).await;
 
     assert!(!html.contains("<window-chrome id=\"window-chrome\">"));
+    assert!(html.contains("data-tauri-window-chrome=\"false\""));
 }
 
 #[tokio::test]
