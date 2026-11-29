@@ -69,7 +69,7 @@ The system MUST serve Datastar as an embedded static asset from the local server
 
 #### Scenario: Load Datastar
 - **WHEN** the UI loads in the browser or Tauri webview
-- **THEN** datastar.js is served locally and initializes successfully
+- **THEN** `datastar-rocket.js` is served locally and initializes successfully
 
 ### Requirement: Optional Tauri shell
 The system MUST allow running as a standalone loopback web app and MUST allow an optional Tauri shell to load the same loopback UI. When running in Tauri mode with undecorated windows, the UI MUST expose desktop window controls and drag affordances via in-app chrome while web mode remains unchanged.

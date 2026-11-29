@@ -8,6 +8,8 @@ PICLR (**PIC**ture **L**eft/**R**ight) lets you rapidly sort through large folde
 
 ### Build from a git clone
 
+Building from source requires Rust 1.89 or newer.
+
 ```bash
 git clone <your-fork-or-this-repo-url> piclr
 cd piclr
@@ -168,7 +170,7 @@ You can also use the footer/header buttons for the same commands.
 I'm using PICLR as a full end-to-end example of the [DATA
 Stack](docs/data-stack.md):
 
-- **Datastar** - Event-driven hypermedia interface
+- **Datastar** - Event-driven hypermedia interface with the Rocket bundle embedded for offline use
 - **Askama** - Compile-time HTML templating
 - **Tauri** - Native desktop application wrapper
 - **Axum** - Bridging HTTP interface and state management
@@ -185,3 +187,5 @@ development.
 ## License
 
 MIT. See `LICENSE`.
+
+The embedded Datastar Rocket bundle is distributed under the [Star Federation license](assets/datastar-rocket.LICENSE.md).

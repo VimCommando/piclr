@@ -203,8 +203,8 @@ fn asset_routes() -> Router<WebState> {
     Router::new()
         .route("/assets/app.css", get(app_css))
         .route(
-            "/assets/datastar.js",
-            javascript_asset(include_str!("../../assets/datastar.js")),
+            "/assets/datastar-rocket.js",
+            javascript_asset(include_str!("../../assets/datastar-rocket.js")),
         )
         .route(
             "/assets/window-chrome.js",

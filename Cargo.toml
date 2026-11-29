@@ -2,7 +2,7 @@
 name = "piclr"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.89"
 description = "Rapidly sort large folders of images with left/right actions."
 license = "MIT"
 readme = "README.md"
@@ -37,7 +37,7 @@ axum = "0.8"
 askama = "0.12"
 bytes = "1"
 clap = { version = "4", features = ["derive"] }
-datastar = { version = "0.3.1", features = ["axum"] }
+datastar = { version = "0.4.3", features = ["axum"] }
 mime = "0.3"
 mime_guess = "2"
 serde = { version = "1", features = ["derive"] }
