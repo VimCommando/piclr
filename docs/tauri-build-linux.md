@@ -29,11 +29,12 @@ cargo tauri -V
 
 ## System Dependencies (Ubuntu 24.04)
 
-The following package set was used to satisfy Tauri desktop and bundling requirements:
+Install the system dependencies for Tauri desktop and bundling, including the D-Bus development library required by Tauri:
 
 ```bash
 sudo apt-get update
 sudo apt-get install -y \
+  libdbus-1-dev \
   libglib2.0-dev \
   libgtk-3-dev \
   libwebkit2gtk-4.1-dev \

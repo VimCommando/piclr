@@ -8,7 +8,7 @@ PICLR (**PIC**ture **L**eft/**R**ight) lets you rapidly sort through large folde
 
 ### Build from a git clone
 
-Building from source requires Rust 1.89 or newer.
+Building from source requires Rust 1.92 or newer.
 
 ```bash
 git clone <your-fork-or-this-repo-url> piclr
