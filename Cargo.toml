@@ -2,7 +2,7 @@
 name = "piclr"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.89"
+rust-version = "1.92"
 description = "Rapidly sort large folders of images with left/right actions."
 license = "MIT"
 readme = "README.md"
@@ -34,7 +34,7 @@ tauri = ["dep:tauri", "dep:tauri-build", "dep:rfd"]
 [dependencies]
 asynk-strim = "0.1.5"
 axum = "0.8"
-askama = "0.12"
+askama = "0.16"
 bytes = "1"
 clap = { version = "4", features = ["derive"] }
 datastar = { version = "0.4.3", features = ["axum"] }
@@ -42,10 +42,10 @@ mime = "0.3"
 mime_guess = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-thiserror = "1"
+thiserror = "2"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "signal", "io-util"] }
 tower = { version = "0.5", features = ["util"] }
-tower-http = { version = "0.5", features = ["trace"] }
+tower-http = { version = "0.7", features = ["trace"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 walkdir = "2"
@@ -57,12 +57,12 @@ optional = true
 features = ["macos-private-api"]
 
 [dependencies.rfd]
-version = "0.14"
+version = "0.18"
 optional = true
 
 [build-dependencies]
-ureq = "2"
-tauri-build = { version = "2", optional = true , features = [] }
+ureq = "3"
+tauri-build = { version = "2", optional = true, features = [] }
 
 [dependencies.rexiv2]
 version = "0.10"

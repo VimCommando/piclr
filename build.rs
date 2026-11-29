@@ -1,6 +1,5 @@
 use std::env;
 use std::fs;
-use std::io::Read;
 use std::path::PathBuf;
 
 const DATASTAR_ASSET: &str = "assets/vendor/datastar/datastar-rocket.js";
@@ -35,15 +34,12 @@ fn ensure_datastar() {
         }
     }
 
-    let response = ureq::get(DATASTAR_URL).call();
-    if let Err(err) = response {
-        panic!("Failed to fetch {DATASTAR_ASSET}: {err}");
-    }
-    let response = response.unwrap();
-    let mut reader = response.into_reader();
-    let mut body = Vec::new();
-    reader
-        .read_to_end(&mut body)
+    let mut response = ureq::get(DATASTAR_URL)
+        .call()
+        .unwrap_or_else(|err| panic!("Failed to fetch {DATASTAR_ASSET}: {err}"));
+    let body = response
+        .body_mut()
+        .read_to_vec()
         .unwrap_or_else(|err| panic!("Failed to read {DATASTAR_ASSET}: {err}"));
     fs::write(&path, body).unwrap_or_else(|err| panic!("Failed to write {DATASTAR_ASSET}: {err}"));
 }
