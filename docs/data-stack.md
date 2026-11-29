@@ -35,11 +35,14 @@ Key advantages:
 - The HTML _is_ the client state [HATEOAS](https://en.wikipedia.org/wiki/HATEOAS)
 - Enables the command-query responsibility separation (CQRS) [design
   pattern](https://medium.com/design-microservices-architecture-with-patterns/cqrs-design-pattern-in-microservices-architectures-5d41e359768c)
-- The ~10kb `datastar.js` file is a complete no-brainer to embed into the Rust binary
+- The `datastar-rocket.js` bundle is embedded in the Rust binary and served locally
 
 This means backend language independence, easy bundling, less code, no polling
 and low-latency UI interaction. It can feel native when run local _and_ still be
 great when hosted as a web service.
+
+Keep upstream Datastar files under `assets/vendor/datastar/`. This path matches
+the [Copilot code review exclusion for vendor directories](https://docs.github.com/en/copilot/reference/review-excluded-files).
 
 ### Askama
 

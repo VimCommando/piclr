@@ -233,17 +233,26 @@ async fn page_scripts_are_served_as_javascript() {
     let axum::response::Html(html) = render_full_page(&ctx).await;
     let app = router(ctx);
 
-    for (path, hook) in [
-        ("/assets/window-chrome.js", "window.piclrInvokeTauriCommand"),
-        ("/assets/app-ui.js", "window.piclrInitQueueSidebarList"),
-        ("/assets/shortcuts.js", "window.piclrResolveAppAction"),
+    for (path, attributes, hook) in [
+        (
+            "/assets/datastar-rocket.js",
+            " type=\"module\"",
+            " + Rocket ",
+        ),
+        (
+            "/assets/window-chrome.js",
+            "",
+            "window.piclrInvokeTauriCommand",
+        ),
+        ("/assets/app-ui.js", "", "window.piclrInitQueueSidebarList"),
+        ("/assets/shortcuts.js", "", "window.piclrResolveAppAction"),
     ] {
-        assert!(html.contains(&format!("<script src=\"{path}\"></script>")));
+        assert!(html.contains(&format!("<script{attributes} src=\"{path}\"></script>")));
         let request = Request::builder().uri(path).body(Body::empty()).unwrap();
         let response = app.clone().oneshot(request).await.unwrap();
         assert_eq!(response.status(), StatusCode::OK);
         assert_eq!(response.headers()["content-type"], "application/javascript");
-        let bytes = axum::body::to_bytes(response.into_body(), 64 * 1024)
+        let bytes = axum::body::to_bytes(response.into_body(), 128 * 1024)
             .await
             .unwrap();
         assert!(std::str::from_utf8(&bytes).unwrap().contains(hook));
